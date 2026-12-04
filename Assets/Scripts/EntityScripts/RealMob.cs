@@ -627,7 +627,10 @@ public class RealMob : NetworkBehaviour
 
         if (GetComponent<NetworkObject>().IsSpawned)
         {
-            currentChunk.mobDataList.Remove(mobSaveData);
+            if (IsServer)
+            {
+                currentChunk.mobDataList.Remove(mobSaveData);
+            }
             DespawnNetworkObjectRPC();
         }
     }

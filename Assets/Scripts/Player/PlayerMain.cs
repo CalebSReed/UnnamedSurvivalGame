@@ -135,6 +135,8 @@ public class PlayerMain : NetworkBehaviour
 
     private WaitForSeconds oneSecondTimer = new WaitForSeconds(1);
 
+    public string playerName;
+
     private void Awake()
     {
         //Instance = this;
@@ -220,6 +222,7 @@ public class PlayerMain : NetworkBehaviour
         {
             GameManager.Instance.NewPlayerSpawned(this, true);
             GetComponent<Hoverable>().Name = GameManager.Instance.playerName;
+            playerName = GameManager.Instance.playerName;
             Debug.Log("Local player spawned");
         }
         else
@@ -232,6 +235,7 @@ public class PlayerMain : NetworkBehaviour
         {
             SetUpLocalUI();
         }
+
         bodyHolder.eulerAngles = new Vector3(0, -180, 0);
     }
 
@@ -286,6 +290,7 @@ public class PlayerMain : NetworkBehaviour
     private void SetPlayerNameRPC(string name)
     {
         GetComponent<Hoverable>().Name = name;
+        playerName = name;
     }
 
     private void Update()
@@ -568,20 +573,7 @@ public class PlayerMain : NetworkBehaviour
         //body.GetChild(0).GetComponent<SpriteRenderer>().color = new Vector4(0,0,0,0);
         StateMachine.ChangeState(deadState);
 
-        if (Application.isEditor)
-        {
-            if (Directory.Exists(Application.persistentDataPath + "/SaveFiles/EDITORSAVES"))
-            {
-                Directory.Delete(Application.persistentDataPath + "/SaveFiles/EDITORSAVES", true);
-            }
-        }
-        else
-        {
-            if (Directory.Exists(Application.persistentDataPath + "/SaveFiles"))
-            {
-                Directory.Delete(Application.persistentDataPath + "/SaveFiles", true);
-            }
-        }
+        GameManager.Instance.LoseSaveFiles();
 
         if (etherTarget)
         {
@@ -594,7 +586,7 @@ public class PlayerMain : NetworkBehaviour
     public void Revive()
     {
         //StateMachine.SetPrevStateNull();
-        if (EtherShardManager.inEther)
+        if (GetComponent<EtherShardManager>().inEther)
         {
             GetComponent<EtherShardManager>().ReturnToReality();
         }

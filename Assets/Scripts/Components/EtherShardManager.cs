@@ -11,7 +11,7 @@ public class EtherShardManager : MonoBehaviour
     public bool shardReady;
     public float shardChargeProgress;
     public float maxShardCharge;
-    static public bool inEther;
+    public bool inEther;
     [SerializeField] Slider shardSlider;
     [SerializeField] GameObject fullChargeOutline;
     [SerializeField] public GameObject arenaFloor;

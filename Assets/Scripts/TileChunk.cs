@@ -328,10 +328,6 @@ public class TileChunk : NetworkBehaviour
         yield return oneSecondtimer;
 
         int checkDistance = 300;
-        if (EtherShardManager.inEther)
-        {
-            //checkDistance = 30000;
-        }
 
         if (GameManager.Instance.playerList.Count == 0)
         {

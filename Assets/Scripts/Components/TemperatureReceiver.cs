@@ -158,7 +158,7 @@ public class TemperatureReceiver : MonoBehaviour//this should depend on tempEmit
                 break;
         }
 
-        if (EtherShardManager.inEther)
+        if (etherShard.inEther)
         {
             baseTemp = 50;
         }

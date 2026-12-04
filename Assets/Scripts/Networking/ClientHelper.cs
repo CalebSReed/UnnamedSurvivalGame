@@ -207,4 +207,22 @@ public class ClientHelper : NetworkBehaviour
         ParasiteFactionManager.parasiteData.maxRaidHealth = raidHealth;
         ParasiteFactionManager.Instance.StartCoroutine(ParasiteFactionManager.Instance.raidSlider.TrackRaidProgress());
     }
+
+    [Rpc(SendTo.NotServer)]
+    public void PreparePlayerSaveDataRPC()
+    {
+        GameManager.Instance.ReadyPlayerSaveData();
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SendPlayerSaveDataRPC(PlayerSaveData playerSave, string playerName)
+    {
+        GameManager.Instance.ReceivePlayerSaveData(playerSave, playerName);
+    }
+
+    [Rpc(SendTo.Server)]
+    public void SendClientPlayerSaveDataToServer(PlayerSaveData playerSave, string playerName)
+    {
+        GameManager.Instance.SendClientPlayerSaveDataToServer(playerSave, playerName);
+    }
 }

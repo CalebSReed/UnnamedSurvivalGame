@@ -4,7 +4,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
 using TMPro;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -12,11 +11,9 @@ using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 #if UNITY_EDITOR 
     using ParrelSync;
 #endif
@@ -143,6 +140,11 @@ public class GameManager : MonoBehaviour
         weatherSaveFileName = Application.persistentDataPath + "/SaveFiles/WeatherSave.json";
         timeSaveFileName = Application.persistentDataPath + "/SaveFiles/TimeSave.json";
 
+        if (!Directory.Exists(Application.persistentDataPath + "/SaveFiles/ServerPlayerSaves"))
+        {
+            Directory.CreateDirectory(Application.persistentDataPath + "/SaveFiles/ServerPlayerSaves");
+        }
+
         if (Application.isEditor)
         {
             //dayCycle.currentTime = 111;//so we dont sit thru the slow sunrise
@@ -187,6 +189,11 @@ public class GameManager : MonoBehaviour
             RecipeSaveController.Instance.recipeDiscoverySaveFileName = Application.persistentDataPath + "/SaveFiles/EDITORSAVES/RecipeDiscoveriesSave.json";
             weatherSaveFileName = Application.persistentDataPath + "/SaveFiles/EDITORSAVES/WeatherSave.json";
             timeSaveFileName = Application.persistentDataPath + "/SaveFiles/EDITORSAVES/TimeSave.json";
+
+            if (!Directory.Exists(Application.persistentDataPath + "/SaveFiles/EDITORSAVES/ServerPlayerSaves"))
+            {
+                Directory.CreateDirectory(Application.persistentDataPath + "/SaveFiles/EDITORSAVES/ServerPlayerSaves");
+            }
         }
 
         //playerMain = localPlayer.GetComponent<PlayerMain>();
@@ -883,6 +890,24 @@ public class GameManager : MonoBehaviour
         resetWarning = false;
     }
 
+    public void LoseSaveFiles()
+    {
+        if (Application.isEditor)
+        {
+            if (Directory.Exists(Application.persistentDataPath + "/SaveFiles/EDITORSAVES"))
+            {
+                Directory.Delete(Application.persistentDataPath + "/SaveFiles/EDITORSAVES", true);
+            }
+        }
+        else
+        {
+            if (Directory.Exists(Application.persistentDataPath + "/SaveFiles"))
+            {
+                Directory.Delete(Application.persistentDataPath + "/SaveFiles", true);
+            }
+        }
+    }
+
     public void ClearAllSaveData()
     {
         PlayerPrefs.DeleteAll();
@@ -898,7 +923,7 @@ public class GameManager : MonoBehaviour
         eraseWarning = false;
     }
 
-    public void Save()//change all this to JSON at some point. That way we can do more things like have multiple save files :)
+    public void Save()
     {
         if (!isServer)
         {
@@ -918,7 +943,7 @@ public class GameManager : MonoBehaviour
         var ether = playerMain.GetComponent<EtherShardManager>();
         playerSave.shardReady = ether.shardReady;
         playerSave.shardProgress = ether.shardChargeProgress;
-        playerSave.inEther = EtherShardManager.inEther;
+        playerSave.inEther = localPlayerMain.GetComponent<EtherShardManager>().inEther;
         playerMain.UnequipItem(Item.EquipType.HandGear);
 
         if (playerHasHome || playerHome != Vector3.zero)
@@ -932,7 +957,12 @@ public class GameManager : MonoBehaviour
             playerSave.playerHomePos = Vector3.zero;
         }
 
-            SavePlayerInventory();
+        if (multiplayerEnabled && playerList.Count > 1)
+        {
+            SaveNonHostPlayerData();
+        }
+
+        SavePlayerInventory();
         //SavePlayerPlacedItems();
         SaveParasiteData();
         SaveObjects();
@@ -945,6 +975,168 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.Save();
 
         Debug.Log($"SAVED POSITION: {playerSave.playerPos}");
+    }
+
+    private void SaveNonHostPlayerData()
+    {
+        foreach (var player in playerList)
+        {
+            if (player != null)
+            {
+                string playerSaveDirectory = "";
+                if (Application.isEditor)
+                {
+                    playerSaveDirectory = $"{Application.persistentDataPath}/SaveFiles/EDITORSAVES/ServerPlayerSaves/{player.playerName}";
+                }
+                else
+                {
+                    playerSaveDirectory = $"{Application.persistentDataPath}/SaveFiles/ServerPlayerSaves/{player.playerName}";
+                }
+
+                if (!Directory.Exists(playerSaveDirectory))
+                {
+                    Directory.CreateDirectory(playerSaveDirectory);
+                }
+            }
+        }
+        ClientHelper.Instance.PreparePlayerSaveDataRPC();
+    }
+
+    public void SendClientPlayerSaveDataToServer(PlayerSaveData playerSave, string playerName)
+    {
+        Debug.Log("Got client save on disconnect!");
+
+    }
+
+    public void ReadyPlayerSaveData()
+    {
+        var playerSave = new PlayerSaveData();
+        playerSave.playerPos = localPlayerMain.transform.position;
+        playerSave.health = localPlayerMain.GetComponent<HealthManager>().currentHealth;
+        playerSave.hunger = localPlayerMain.GetComponent<HungerManager>().currentHunger;
+        var adrenaline = localPlayerMain.GetComponent<AdrenalineManager>();
+        playerSave.inAdrenalineMode = adrenaline.inAdrenalineMode;
+        playerSave.inSlowMode = adrenaline.inSlowMode;
+        playerSave.adrenalineProgress = adrenaline.adrenalineProgress;
+        playerSave.adrenalineCountdown = adrenaline.adrenalineCountdown;
+        var etherShard = localPlayerMain.GetComponent<EtherShardManager>();
+        playerSave.inEther = etherShard.inEther;
+        playerSave.shardProgress = etherShard.shardChargeProgress;
+        playerSave.shardReady = etherShard.shardReady;
+        playerSave.playerHasHome = playerHasHome;
+        playerSave.playerHomePos = playerHome;
+
+        var playerInv = localPlayerMain.inventory;
+        for (int i = 0; i < playerInv.GetItemList().Length; i++)
+        {
+            if (playerInv.GetItemList()[i] != null)
+            {
+                playerSave.playerInvTypes.Add(i, playerInv.GetItemList()[i].itemSO.itemID);
+                playerSave.playerInvAmounts.Add(i, playerInv.GetItemList()[i].amount);
+                playerSave.playerInvDurabilities.Add(i, playerInv.GetItemList()[i].uses);
+                playerSave.playerInvAmmo.Add(i, playerInv.GetItemList()[i].ammo);
+
+                if (playerInv.GetItemList()[i].containedItems != null && playerInv.GetItemList()[i].containedItems.Length > 0)
+                {
+                    int[] containedTypes = new int[playerInv.GetItemList()[i].containedItems.Length];
+
+                    for (int j = 0; j < playerInv.GetItemList()[i].containedItems.Length; j++)
+                    {
+                        if (playerInv.GetItemList()[i].containedItems[j] != null)
+                        {
+                            containedTypes[j] = (playerInv.GetItemList()[i].containedItems[j].itemSO.itemID);
+                        }
+                    }
+                    containedTypes.Reverse();
+                    playerSave.playerInvContainedTypes.Add(i, containedTypes);
+                }
+            }
+            else//if null
+            {
+                playerSave.playerInvTypes.Add(i, -1);//if item is null, save empty string, and skip this slot when we load
+            }
+        }
+
+        if (localPlayerMain.equipmentManager.handItem != null)//handslot
+        {
+            playerSave.handItemType = localPlayerMain.equipmentManager.handItem.itemSO.itemID;
+            playerSave.handItemAmount = localPlayerMain.equipmentManager.handItem.amount;
+            playerSave.handItemUses = localPlayerMain.equipmentManager.handItem.uses;
+            playerSave.handItemAmmo = localPlayerMain.equipmentManager.handItem.ammo;
+        }
+        else
+        {
+            playerSave.handItemType = -1;
+        }
+
+        if (localPlayerMain.equipmentManager.headItem != null)//headslot
+        {
+            playerSave.headItemType = localPlayerMain.equipmentManager.headItem.itemSO.itemID;
+            playerSave.headItemAmount = localPlayerMain.equipmentManager.headItem.amount;
+            playerSave.headItemUses = localPlayerMain.equipmentManager.headItem.uses;
+            playerSave.headItemAmmo = localPlayerMain.equipmentManager.headItem.ammo;
+        }
+        else
+        {
+            playerSave.headItemType = -1;
+        }
+
+        if (localPlayerMain.equipmentManager.chestItem != null)//chestslot
+        {
+            playerSave.chestItemType = localPlayerMain.equipmentManager.chestItem.itemSO.itemID;
+            playerSave.chestItemAmount = localPlayerMain.equipmentManager.chestItem.amount;
+            playerSave.chestItemUses = localPlayerMain.equipmentManager.chestItem.uses;
+            playerSave.chestItemAmmo = localPlayerMain.equipmentManager.chestItem.ammo;
+        }
+        else
+        {
+            playerSave.chestItemType = -1;
+        }
+
+        if (localPlayerMain.equipmentManager.legsItem != null)
+        {
+            playerSave.legsItemType = localPlayerMain.equipmentManager.legsItem.itemSO.itemID;
+            playerSave.legsItemAmount = localPlayerMain.equipmentManager.legsItem.amount;
+            playerSave.legsItemUses = localPlayerMain.equipmentManager.legsItem.uses;
+            playerSave.legsItemAmmo = localPlayerMain.equipmentManager.legsItem.ammo;
+        }
+        else
+        {
+            playerSave.legsItemType = -1;
+        }
+
+        if (localPlayerMain.equipmentManager.feetItem != null)
+        {
+            playerSave.feetItemType = localPlayerMain.equipmentManager.feetItem.itemSO.itemID;
+            playerSave.feetItemAmount = localPlayerMain.equipmentManager.feetItem.amount;
+            playerSave.feetItemUses = localPlayerMain.equipmentManager.feetItem.uses;
+            playerSave.feetItemAmmo = localPlayerMain.equipmentManager.feetItem.ammo;
+        }
+        else
+        {
+            playerSave.feetItemType = -1;
+        }
+
+        playerSave.mobRide = localPlayerMain.mobRide;
+
+        ClientHelper.Instance.SendPlayerSaveDataRPC(playerSave, playerName);
+    }
+
+    public void ReceivePlayerSaveData(PlayerSaveData playerSave, string playerName)
+    {
+        string playerSaveFile = "";
+        if (Application.isEditor)
+        {
+            playerSaveFile = $"{Application.persistentDataPath}/SaveFiles/EDITORSAVES/ServerPlayerSaves/{playerName}/PlayerInfo.json";
+        }
+        else
+        {
+            playerSaveFile = $"{Application.persistentDataPath}/SaveFiles/ServerPlayerSaves/{playerName}/PlayerInfo.json";
+        }
+            
+        var playerSaveJson = JsonConvert.SerializeObject(playerSave, Formatting.Indented, new JsonSerializerSettings() { ReferenceLoopHandling = ReferenceLoopHandling.Ignore });
+        File.WriteAllText(playerSaveFile, string.Empty);
+        File.WriteAllText(playerSaveFile, playerSaveJson);
     }
 
     public void TryToLoad()//called from button
@@ -1078,20 +1270,20 @@ public class GameManager : MonoBehaviour
         {
             if (playerInv.GetItemList()[i] != null)
             {
-                playerSave.playerInvTypes.Add(i, playerInv.GetItemList()[i].itemSO.itemType);
+                playerSave.playerInvTypes.Add(i, playerInv.GetItemList()[i].itemSO.itemID);
                 playerSave.playerInvAmounts.Add(i, playerInv.GetItemList()[i].amount);
                 playerSave.playerInvDurabilities.Add(i, playerInv.GetItemList()[i].uses);
                 playerSave.playerInvAmmo.Add(i, playerInv.GetItemList()[i].ammo);
 
                 if (playerInv.GetItemList()[i].containedItems != null && playerInv.GetItemList()[i].containedItems.Length > 0)
                 {
-                    string[] containedTypes = new string[playerInv.GetItemList()[i].containedItems.Length];
+                    int[] containedTypes = new int[playerInv.GetItemList()[i].containedItems.Length];
 
                     for (int j = 0; j < playerInv.GetItemList()[i].containedItems.Length; j++)
                     {
                         if (playerInv.GetItemList()[i].containedItems[j] != null)
                         {
-                            containedTypes[j] = (playerInv.GetItemList()[i].containedItems[j].itemSO.itemType);
+                            containedTypes[j] = (playerInv.GetItemList()[i].containedItems[j].itemSO.itemID);
                         }
                     }
                     containedTypes.Reverse();
@@ -1100,67 +1292,67 @@ public class GameManager : MonoBehaviour
             }
             else//if null
             {
-                playerSave.playerInvTypes.Add(i, "Null");//if item is null, save empty string, and skip this slot when we load
+                playerSave.playerInvTypes.Add(i, -1);//if item is -1, save empty string, and skip this slot when we load
             }
         }
         if (localPlayer.GetComponent<PlayerMain>().equipmentManager.handItem != null)//handslot
         {
-            playerSave.handItemType = main.equipmentManager.handItem.itemSO.itemType;
+            playerSave.handItemType = main.equipmentManager.handItem.itemSO.itemID;
             playerSave.handItemAmount = main.equipmentManager.handItem.amount;
             playerSave.handItemUses = main.equipmentManager.handItem.uses;
             playerSave.handItemAmmo = main.equipmentManager.handItem.ammo;
         }
         else
         {
-            playerSave.handItemType = "Null";
+            playerSave.handItemType = -1;
         }
 
         if (localPlayer.GetComponent<PlayerMain>().equipmentManager.headItem != null)//headslot
         {
-            playerSave.headItemType = main.equipmentManager.headItem.itemSO.itemType;
+            playerSave.headItemType = main.equipmentManager.headItem.itemSO.itemID;
             playerSave.headItemAmount = main.equipmentManager.headItem.amount;
             playerSave.headItemUses = main.equipmentManager.headItem.uses;
             playerSave.headItemAmmo = main.equipmentManager.headItem.ammo;
         }
         else
         {
-            playerSave.headItemType = "Null";
+            playerSave.headItemType = -1;
         }
 
         if (localPlayer.GetComponent<PlayerMain>().equipmentManager.chestItem != null)//chestslot
         {
-            playerSave.chestItemType = main.equipmentManager.chestItem.itemSO.itemType;
+            playerSave.chestItemType = main.equipmentManager.chestItem.itemSO.itemID;
             playerSave.chestItemAmount = main.equipmentManager.chestItem.amount;
             playerSave.chestItemUses = main.equipmentManager.chestItem.uses;
             playerSave.chestItemAmmo = main.equipmentManager.chestItem.ammo;
         }
         else
         {
-            playerSave.chestItemType = "Null";
+            playerSave.chestItemType = -1;
         }
 
         if (localPlayer.GetComponent<PlayerMain>().equipmentManager.legsItem != null)
         {
-            playerSave.legsItemType = main.equipmentManager.legsItem.itemSO.itemType;
+            playerSave.legsItemType = main.equipmentManager.legsItem.itemSO.itemID;
             playerSave.legsItemAmount = main.equipmentManager.legsItem.amount;
             playerSave.legsItemUses = main.equipmentManager.legsItem.uses;
             playerSave.legsItemAmmo = main.equipmentManager.legsItem.ammo;
         }
         else
         {
-            playerSave.legsItemType = "Null";
+            playerSave.legsItemType = -1;
         }
 
         if (localPlayer.GetComponent<PlayerMain>().equipmentManager.feetItem != null)
         {
-            playerSave.feetItemType = main.equipmentManager.feetItem.itemSO.itemType;
+            playerSave.feetItemType = main.equipmentManager.feetItem.itemSO.itemID;
             playerSave.feetItemAmount = main.equipmentManager.feetItem.amount;
             playerSave.feetItemUses = main.equipmentManager.feetItem.uses;
             playerSave.feetItemAmmo = main.equipmentManager.feetItem.ammo;
         }
         else
         {
-            playerSave.feetItemType = "Null";
+            playerSave.feetItemType = -1;
         }
 
         var playerSaveJson = JsonConvert.SerializeObject(playerSave, Formatting.Indented, new JsonSerializerSettings() { ReferenceLoopHandling = ReferenceLoopHandling.Ignore });
@@ -1205,13 +1397,13 @@ public class GameManager : MonoBehaviour
             {
                 if (playerJsonSave.playerInvTypes.ContainsKey(i))
                 {
-                    playerJsonSave.playerInvTypes.TryGetValue(i, out string itemType);
+                    playerJsonSave.playerInvTypes.TryGetValue(i, out int itemType);
                     playerJsonSave.playerInvAmounts.TryGetValue(i, out int itemAmount);
                     playerJsonSave.playerInvDurabilities.TryGetValue(i, out int itemUses);
                     playerJsonSave.playerInvAmmo.TryGetValue(i, out int itemAmmo);
-                    playerJsonSave.playerInvContainedTypes.TryGetValue(i, out string[] containedTypes);
+                    playerJsonSave.playerInvContainedTypes.TryGetValue(i, out int[] containedTypes);
                     
-                    if (itemType == "Null")
+                    if (itemType == -1)
                     {
                         //do nothing
                     }
@@ -1231,7 +1423,7 @@ public class GameManager : MonoBehaviour
                         {
                             for (int j = 0; j < containedTypes.Length; j++)
                             {
-                                if (containedTypes[j] != null)
+                                if (containedTypes[j] != -1)
                                 {
                                     localPlayer.GetComponent<PlayerMain>().inventory.GetItemList()[i].containedItems[j] = new Item
                                     {
@@ -1246,28 +1438,28 @@ public class GameManager : MonoBehaviour
                 i++;
             }
 
-            if (playerJsonSave.handItemType != "Null")
+            if (playerJsonSave.handItemType != -1)
             {
                 //dont load hand item anymore since they share itemslots
                 //player.GetComponent<PlayerMain>().EquipItem(new Item { itemSO = ItemObjectArray.Instance.SearchItemList(playerJsonSave.handItemType), amount = playerJsonSave.handItemAmount, uses = playerJsonSave.handItemUses, ammo = playerJsonSave.handItemAmmo, equipType = ItemObjectArray.Instance.SearchItemList(playerJsonSave.handItemType).equipType }, playerMain.handSlot);
             }
 
-            if (playerJsonSave.headItemType != "Null")
+            if (playerJsonSave.headItemType != -1)
             {
                 localPlayer.GetComponent<PlayerMain>().EquipItem(new Item { itemSO = ItemObjectArray.Instance.SearchItemList(playerJsonSave.headItemType), amount = playerJsonSave.headItemAmount, uses = playerJsonSave.headItemUses, ammo = playerJsonSave.headItemAmmo, equipType = ItemObjectArray.Instance.SearchItemList(playerJsonSave.headItemType).equipType });
             }
 
-            if (playerJsonSave.chestItemType != "Null")
+            if (playerJsonSave.chestItemType != -1)
             {
                 localPlayer.GetComponent<PlayerMain>().EquipItem(new Item { itemSO = ItemObjectArray.Instance.SearchItemList(playerJsonSave.chestItemType), amount = playerJsonSave.chestItemAmount, uses = playerJsonSave.chestItemUses, ammo = playerJsonSave.chestItemAmmo, equipType = ItemObjectArray.Instance.SearchItemList(playerJsonSave.chestItemType).equipType });
             }
 
-            if (playerJsonSave.legsItemType != "Null")
+            if (playerJsonSave.legsItemType != -1)
             {
                 localPlayer.GetComponent<PlayerMain>().EquipItem(new Item { itemSO = ItemObjectArray.Instance.SearchItemList(playerJsonSave.legsItemType), amount = playerJsonSave.legsItemAmount, uses = playerJsonSave.legsItemUses, ammo = playerJsonSave.legsItemAmmo, equipType = ItemObjectArray.Instance.SearchItemList(playerJsonSave.legsItemType).equipType });
             }
 
-            if (playerJsonSave.feetItemType != "Null")
+            if (playerJsonSave.feetItemType != -1)
             {
                 localPlayer.GetComponent<PlayerMain>().EquipItem(new Item { itemSO = ItemObjectArray.Instance.SearchItemList(playerJsonSave.feetItemType), amount = playerJsonSave.feetItemAmount, uses = playerJsonSave.feetItemUses, ammo = playerJsonSave.feetItemAmmo, equipType = ItemObjectArray.Instance.SearchItemList(playerJsonSave.feetItemType).equipType });
             }
