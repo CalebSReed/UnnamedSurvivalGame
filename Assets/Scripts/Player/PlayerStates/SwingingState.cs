@@ -154,7 +154,7 @@ public class SwingingState : PlayerState
             if (_enemy.isTrigger && _enemy.transform.parent != null && _enemy.transform.parent.gameObject != player.gameObject)//has to be trigger and not self
             {
                 interactArgs.hitTrigger = true;
-                if (_enemy.GetComponentInParent<Interactable>() != null)//if interactable, interact
+                if (_enemy.GetComponentInParent<Interactable>() != null && _enemy.GetComponentInParent<RealMob>() == null)//if interactable, interact if not a mob
                 {
                     _enemy.GetComponentInParent<Interactable>().OnInteract(interactArgs);
                 }
