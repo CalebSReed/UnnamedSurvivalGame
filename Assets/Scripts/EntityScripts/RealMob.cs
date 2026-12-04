@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.EventSystems;
+using System.Linq;
 using TMPro;
 using Unity.Netcode;
-using System.Linq;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using static UnityEngine.AudioSettings;
 
 [RequireComponent(typeof(MobMovementBase))]
 public class RealMob : NetworkBehaviour
@@ -250,6 +251,14 @@ public class RealMob : NetworkBehaviour
     {
         Mob newMob = new Mob { mobSO = MobObjArray.Instance.SearchMobList(mobType) };
         SetMob(newMob);
+    }
+    [Rpc(SendTo.NotServer)]
+    public void UpdateMobRPC(string saddle, bool isRidable)
+    {
+        if (isRidable)
+        {
+            GetComponent<Ridable>().GetSaddled(ItemObjectArray.Instance.SearchItemList(saddle));
+        }
     }
 
     private void OnDamageTaken(object sender, DamageArgs args)

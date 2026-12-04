@@ -103,6 +103,7 @@ public class ClientHelper : NetworkBehaviour
         {
             mob.GetComponent<Ridable>().GetSaddled(ItemObjectArray.Instance.SearchItemList(saddleItem));
         }
+        mob.UpdateMobRPC(saddleItem, hasSaddle);
     }
 
     [Rpc(SendTo.Server)]
@@ -221,8 +222,20 @@ public class ClientHelper : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void SendClientPlayerSaveDataToServer(PlayerSaveData playerSave, string playerName)
+    public void RequestClientSaveDataRPC(ulong clientID, string playerName)
     {
-        GameManager.Instance.SendClientPlayerSaveDataToServer(playerSave, playerName);
+        GameManager.Instance.SendClientSaveData(clientID, playerName);
+    }
+
+    public void BeginSendClientSaveData(PlayerSaveData playerSave, ulong clientID)
+    {
+        Debug.Log($"sending to ID: {clientID}");
+        SendClientSaveDataRPC(playerSave, RpcTarget.Single(clientID, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    public void SendClientSaveDataRPC(PlayerSaveData playerSave, RpcParams rpcParams = default)
+    {
+        GameManager.Instance.LoadNewClientSaveData(playerSave);
     }
 }
