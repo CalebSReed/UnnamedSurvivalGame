@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class PlayerSaveData : INetworkSerializable
 {
+    public int versionNum = 1;
     public Vector3 playerPos;
     public float health;
     public float hunger;
