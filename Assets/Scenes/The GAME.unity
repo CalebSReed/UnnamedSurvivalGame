@@ -36781,17 +36781,20 @@ MonoBehaviour:
     <sprite name="LeftMouse">:
     Attack
 
-    <sprite name="RightMouse">: Equip / Aim / + CTRL: Drop Item
+    <sprite name="RightMouse">: Equip / Aim / + SHIFT: Drop Item / +
+    CTRL: Parry (With Melee Weapon)
 
-    SHIFT
-    + CLICK: Do Multiple Actions
+    SHIFT + CLICK: Do Multiple Actions
+
+    Tab:
+    Toggle Inventory
 
     Space: Dodge
 
     C: Toggle Crafting HUD
 
-    J
-    / V: Toggle Journal
+    J / V: Toggle
+    Journal
 
 '
   m_isRightToLeft: 0
@@ -36820,8 +36823,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 34
+  m_fontSizeBase: 34
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
