@@ -136,20 +136,23 @@ public class MouseHoverBehavior : MonoBehaviour
 
     public void ChangeText(string val)
     {
-        if (val.Contains("LMB"))
+        while (val.Contains("LMB"))
         {
-            val = val.Remove(0, 3);
-            val = val.Insert(0, "<sprite name=\"LMB\">");
+            int stringIndex = val.IndexOf("LMB");
+            val = val.Remove(stringIndex, 3);
+            val = val.Insert(stringIndex, "<sprite name=\"LeftMouse\">");
         }
-        if (val.Contains("RMB"))
+        while (val.Contains("RMB"))
         {
-            val = val.Remove(0, 3);
-            val = val.Insert(0, "<sprite name=\"RMB\">");
+            int stringIndex = val.IndexOf("RMB");
+            val = val.Remove(stringIndex, 3);
+            val = val.Insert(stringIndex, "<sprite name=\"RightMouse\">");
         }
-        if (val.Contains("MMB"))
+        while (val.Contains("MMB"))
         {
-            val = val.Remove(0, 3);
-            val = val.Insert(0, "<sprite name=\"MMB\">");
+            int stringIndex = val.IndexOf("MMB");
+            val = val.Remove(stringIndex, 3);
+            val = val.Insert(stringIndex, "<sprite name=\"MiddleMouse\">");
         }
         hoverText.text = val;
     }
@@ -174,20 +177,26 @@ public class MouseHoverBehavior : MonoBehaviour
             hoverText.text = $"{hover.ControlPrefix}{hover.Name}";
         }
 
-        if (hover.Prefix != null && hoverText.text.Contains("LMB"))
+        if (hover.Prefix != null)
         {
-            hoverText.text = hoverText.text.Remove(0, 3);
-            hoverText.text = hoverText.text.Insert(0, "<sprite name=\"LMB\">");
-        }
-        if (hover.Prefix != null && hoverText.text.Contains("RMB"))
-        {
-            hoverText.text = hoverText.text.Remove(0, 3);
-            hoverText.text = hoverText.text.Insert(0, "<sprite name=\"RMB\">");
-        }
-        if (hover.Prefix != null && hoverText.text.Contains("MMB"))
-        {
-            hoverText.text = hoverText.text.Remove(0, 3);
-            hoverText.text = hoverText.text.Insert(0, "<sprite name=\"MMB\">");
+            while (hoverText.text.Contains("LMB"))
+            {
+                int stringIndex = hoverText.text.IndexOf("LMB");
+                hoverText.text = hoverText.text.Remove(stringIndex, 3);
+                hoverText.text = hoverText.text.Insert(stringIndex, "<sprite name=\"LeftMouse\">");
+            }
+            while (hoverText.text.Contains("RMB"))
+            {
+                int stringIndex = hoverText.text.IndexOf("RMB");
+                hoverText.text = hoverText.text.Remove(stringIndex, 3);
+                hoverText.text = hoverText.text.Insert(stringIndex, "<sprite name=\"RightMouse\">");
+            }
+            while (hoverText.text.Contains("MMB"))
+            {
+                int stringIndex = hoverText.text.IndexOf("MMB");
+                hoverText.text = hoverText.text.Remove(stringIndex, 3);
+                hoverText.text = hoverText.text.Insert(stringIndex, "<sprite name=\"MiddleMouse\">");
+            }
         }
     }
 
@@ -210,21 +219,26 @@ public class MouseHoverBehavior : MonoBehaviour
         {
             selectedObjText.text = $"{hover.ControlPrefix}{hover.Name}";
         }
-
-        if (hover.Prefix != null && selectedObjText.text.Contains("LMB"))
+        if (hover.Prefix != null)
         {
-            selectedObjText.text = selectedObjText.text.Remove(0, 3);
-            selectedObjText.text = selectedObjText.text.Insert(0, "<sprite name=\"LMB\">");
-        }
-        if (hover.Prefix != null && selectedObjText.text.Contains("RMB"))
-        {
-            selectedObjText.text = selectedObjText.text.Remove(0, 3);
-            selectedObjText.text = selectedObjText.text.Insert(0, "<sprite name=\"RMB\">");
-        }
-        if (hover.Prefix != null && selectedObjText.text.Contains("MMB"))
-        {
-            selectedObjText.text = selectedObjText.text.Remove(0, 3);
-            selectedObjText.text = selectedObjText.text.Insert(0, "<sprite name=\"MMB\">");
+            while (selectedObjText.text.Contains("LMB"))
+            {
+                int stringIndex = selectedObjText.text.IndexOf("LMB");
+                selectedObjText.text = selectedObjText.text.Remove(stringIndex, 3);
+                selectedObjText.text = selectedObjText.text.Insert(stringIndex, "<sprite name=\"LeftMouse\">");
+            }
+            while (selectedObjText.text.Contains("RMB"))
+            {
+                int stringIndex = selectedObjText.text.IndexOf("RMB");
+                selectedObjText.text = selectedObjText.text.Remove(stringIndex, 3);
+                selectedObjText.text = selectedObjText.text.Insert(stringIndex, "<sprite name=\"RightMouse\">");
+            }
+            while (selectedObjText.text.Contains("MMB"))
+            {
+                int stringIndex = selectedObjText.text.IndexOf("MMB");
+                selectedObjText.text = selectedObjText.text.Remove(stringIndex, 3);
+                selectedObjText.text = selectedObjText.text.Insert(stringIndex, "<sprite name=\"MiddleMouse\">");
+            }
         }
     }
 

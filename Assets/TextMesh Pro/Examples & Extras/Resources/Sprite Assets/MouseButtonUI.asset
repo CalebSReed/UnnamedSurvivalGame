@@ -1,21 +1,25 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!21 &-3705019639467563182
+--- !u!21 &-8072033228181247864
 Material:
-  serializedVersion: 6
+  serializedVersion: 8
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: TextMeshPro/Sprite
   m_Shader: {fileID: 4800000, guid: cf81c85f95fe47e1a27f6ae460cf182c, type: 3}
-  m_ShaderKeywords: 
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -23,6 +27,7 @@ Material:
         m_Texture: {fileID: 2800000, guid: 6b2bb1e7598b9474886a94299fe3c697, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    m_Ints: []
     m_Floats:
     - _ColorMask: 15
     - _CullMode: 0
@@ -35,6 +40,7 @@ Material:
     m_Colors:
     - _ClipRect: {r: -32767, g: -32767, b: 32767, a: 32767}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48,7 +54,7 @@ MonoBehaviour:
   m_Name: MouseButtonUI
   m_EditorClassIdentifier: 
   hashCode: -896417429
-  material: {fileID: -3705019639467563182}
+  material: {fileID: -8072033228181247864}
   materialHashCode: 0
   m_Version: 1.1.0
   m_FaceInfo:
@@ -57,6 +63,7 @@ MonoBehaviour:
     m_StyleName: 
     m_PointSize: 0
     m_Scale: 0
+    m_UnitsPerEM: 0
     m_LineHeight: 0
     m_AscentLine: 0
     m_CapLine: 0
@@ -78,28 +85,28 @@ MonoBehaviour:
     m_Unicode: 65534
     m_GlyphIndex: 0
     m_Scale: 1
-    m_Name: LMB
-    m_HashCode: 80355
+    m_Name: LeftMouse
+    m_HashCode: 1837313882
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 1
     m_Scale: 1
-    m_Name: RMB
-    m_HashCode: 91901
+    m_Name: RightMouse
+    m_HashCode: 977165857
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 2
     m_Scale: 1
-    m_Name: MMB
-    m_HashCode: 81378
+    m_Name: MiddleMouse
+    m_HashCode: -1434162516
   m_SpriteGlyphTable:
   - m_Index: 0
     m_Metrics:
       m_Width: 231
       m_Height: 243
-      m_HorizontalBearingX: -115.5
-      m_HorizontalBearingY: 200
-      m_HorizontalAdvance: 231
+      m_HorizontalBearingX: 2
+      m_HorizontalBearingY: 175
+      m_HorizontalAdvance: 236
     m_GlyphRect:
       m_X: 16
       m_Y: 5
@@ -107,15 +114,16 @@ MonoBehaviour:
       m_Height: 243
     m_Scale: 1
     m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
     sprite: {fileID: 4441017097571864083, guid: 6b2bb1e7598b9474886a94299fe3c697,
       type: 3}
   - m_Index: 1
     m_Metrics:
       m_Width: 231
       m_Height: 243
-      m_HorizontalBearingX: -115.5
-      m_HorizontalBearingY: 200
-      m_HorizontalAdvance: 231
+      m_HorizontalBearingX: 2
+      m_HorizontalBearingY: 175
+      m_HorizontalAdvance: 236
     m_GlyphRect:
       m_X: 273
       m_Y: 5
@@ -123,15 +131,16 @@ MonoBehaviour:
       m_Height: 243
     m_Scale: 1
     m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
     sprite: {fileID: -7770341411494743380, guid: 6b2bb1e7598b9474886a94299fe3c697,
       type: 3}
   - m_Index: 2
     m_Metrics:
       m_Width: 231
       m_Height: 243
-      m_HorizontalBearingX: -115.5
-      m_HorizontalBearingY: 200
-      m_HorizontalAdvance: 231
+      m_HorizontalBearingX: 2
+      m_HorizontalBearingY: 175
+      m_HorizontalAdvance: 236
     m_GlyphRect:
       m_X: 529
       m_Y: 5
@@ -139,6 +148,7 @@ MonoBehaviour:
       m_Height: 243
     m_Scale: 1
     m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
     sprite: {fileID: -4428383575763414930, guid: 6b2bb1e7598b9474886a94299fe3c697,
       type: 3}
   spriteInfoList: []

@@ -13,20 +13,23 @@ public class UI_HotbarTooltip : MonoBehaviour
 
     public void SetTooltip(string text)
     {
-        if (text.Contains("LMB"))
+        while (text.Contains("LMB"))
         {
-            text = text.Remove(0, 3);
-            text = text.Insert(0, "<sprite name=\"LMB\">");
+            int stringIndex = text.IndexOf("LMB");
+            text = text.Remove(stringIndex, 3);
+            text = text.Insert(stringIndex, "<sprite name=\"LeftMouse\">");
         }
-        if (text.Contains("RMB"))
+        while (text.Contains("RMB"))
         {
-            text = text.Remove(0, 3);
-            text = text.Insert(0, "<sprite name=\"RMB\">");
+            int stringIndex = text.IndexOf("RMB");
+            text = text.Remove(stringIndex, 3);
+            text = text.Insert(stringIndex, "<sprite name=\"RightMouse\">");
         }
-        if (text.Contains("MMB"))
+        while (text.Contains("MMB"))
         {
-            text = text.Remove(0, 3);
-            text = text.Insert(0, "<sprite name=\"MMB\">");
+            int stringIndex = text.IndexOf("MMB");
+            text = text.Remove(stringIndex, 3);
+            text = text.Insert(stringIndex, "<sprite name=\"MiddleMouse\">");
         }
 
         textMesh.text = text;

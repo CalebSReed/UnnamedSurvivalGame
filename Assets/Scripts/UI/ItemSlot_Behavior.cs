@@ -126,13 +126,16 @@ public class ItemSlot_Behavior : MonoBehaviour, IPointerEnterHandler, IPointerEx
             hoverBehavior.Prefix = "RMB: Grab ";
         }*/
 
-        if (player.playerInput.PlayerDefault.SecondSpecialModifier.ReadValue<float>() == 1f && !player.isHoldingItem)
+        if (player.playerInput.PlayerDefault.SpecialModifier.ReadValue<float>() == 1f && !player.isHoldingItem)
         {
-            hoverBehavior.Prefix = "RMB: Drop ";
-        }
-        else if (player.playerInput.PlayerDefault.SpecialModifier.ReadValue<float>() == 1f && slotController.UI_chest.obj != null && slotController.UI_chest.obj.IsContainerOpen() && !player.isHoldingItem)
-        {
-            hoverBehavior.Prefix = "LMB: Move All ";
+            if (slotController.UI_chest.obj != null && slotController.UI_chest.obj.IsContainerOpen() && !player.isHoldingItem)
+            {
+                hoverBehavior.Prefix = "LMB: Move All / RMB: Drop ";
+            }
+            else
+            {
+                hoverBehavior.Prefix = "RMB: Drop ";
+            }
         }
         else if (item.itemSO.getActionType1 != Action.ActionType.Default)
         {

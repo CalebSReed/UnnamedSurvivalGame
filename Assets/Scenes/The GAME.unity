@@ -2911,7 +2911,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: d16eae9b9208abc4886a6e5cdf9b4404, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: a72b86a118de3464ba4f7b658ca98b69, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -10142,7 +10142,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: d16eae9b9208abc4886a6e5cdf9b4404, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: a72b86a118de3464ba4f7b658ca98b69, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -36776,22 +36776,22 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'W A S D: Move Around
 
-    Left Click: Harvest & Weak Attack / + CTRL:
-    Heavy Attack
+    E: Interact
 
-    Right Click: Equip & Interact / + CTRL: Drop Item
+    <sprite name="LeftMouse">:
+    Attack
+
+    <sprite name="RightMouse">: Equip / Aim / + CTRL: Drop Item
 
     SHIFT
     + CLICK: Do Multiple Actions
 
-    Space: Dodge Roll
+    Space: Dodge
 
     C: Toggle Crafting HUD
 
-    Q
-    / E: Rotate Camera Angle
-
-    J: Toggle Journal
+    J
+    / V: Toggle Journal
 
 '
   m_isRightToLeft: 0
@@ -36812,7 +36812,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: a72b86a118de3464ba4f7b658ca98b69, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -58553,7 +58553,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: d16eae9b9208abc4886a6e5cdf9b4404, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: a72b86a118de3464ba4f7b658ca98b69, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -64839,30 +64839,26 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Combining Items In Inventory:
+  m_text: 'Using Items In Your Inventory:
 
-    Select an item and RIGHT CLICK another
-    item to combine them
-
-    Tools can be combined with resources that are compatible
-
-    You
-    can also combine items by right clicking a resource while having the correct
-    tool equipped
-
-    Example: Knife + Log = Carved Wooden Mallet
-
-    Example 2:
-    Raw Pie + Clay Plate = Plated Raw Pie
+    <sprite name="LeftMouse"> to select
+    a tool and <sprite name="RightMouse"> a compatible item to craft a new item
 
 
-    Using Ranged Weapons:
+    Example:
+    Knife + Log = Carved Wooden Mallet
 
-    Charge
-    ranged weapons by holding down RIGHT CLICK
+    Example 2: Axe + Lumbnut = Cracked Lumbnut
 
-    When fully charged, LEFT CLICK
-    while holding RIGHT CLICK to launch'
+
+    Using
+    Ranged Weapons:
+
+    Charge ranged weapons by holding down <sprite name="RightMouse">
+
+    When
+    fully charged, <sprite name="LeftMouse"> while holding <sprite name="RightMouse">
+    to launch'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
   m_sharedMaterial: {fileID: 2147374, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
@@ -64881,7 +64877,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: a72b86a118de3464ba4f7b658ca98b69, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -64889,8 +64885,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
